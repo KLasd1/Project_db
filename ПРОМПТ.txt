@@ -1,0 +1,24 @@
+нужно сгенерировать синтетические данные в формате CSV для заполнения моей базы данных музыкального фестиваля music_festival в PostgreSQL. Для каждой из 16 таблиц нужно сделать по 51 строке (первая строка — заголовки, разделитель — запятая, кодировка UTF-8, пустые значения NULL оставляй пустыми между запятыми и не используй запятые внутри текстовых полей). Все текстовые значения пиши на русском языке, кроме email и статусов билетов.
+Вот список таблиц, их столбцов, типов данных и правил, которые нужно соблюсти:
+1. Справочники (независимые таблицы):
+	• genre(genre_id, name): genre_id (INT от 1 до 51), name (уникальные названия музыкальных жанров на русском).
+	• stage(stage_id, name, capacity, location): stage_id (INT 1..51), name (уникальные названия сцен), capacity (INT > 0, реалистичная вместимость под тип сцены), location (зоны фестиваля, пусть повторяются группами по 7–10 штук).
+	• contractor(contractor_id, name, service_type, contact_phone): contractor_id (INT 1..51), name (уникальные названия компаний), service_type (5 повторяющихся категорий услуг: звук, свет, сцены, электричество, видео), contact_phone (формат ^\+[0-9]{11,15}$).
+	• sponsor(sponsor_id, name, contact_email, contact_phone): sponsor_id (INT 1..51), name (уникальные названия компаний), contact_email (латиница по формату ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$), contact_phone (формат ^\+[0-9]{11,15}$).
+2. Основные сущности и ресурсы:
+	• artist(artist_id, name, country, fee): artist_id (INT 1..51), name (названия групп/исполнителей), country (страны СНГ, повторяются группами), fee (базовый гонорар NUMERIC(12,2) >= 0).
+	• employee(employee_id, full_name, position, phone, hire_date): employee_id (INT 1..51), full_name (ФИО), position (повторяющиеся должности персонала фестиваля), phone (уникальный телефон ^\+[0-9]{11,15}$), hire_date (дата приёма на работу YYYY-MM-DD, раньше дат фестиваля).
+	• equipment(equipment_id, name, type, contractor_id, stage_id): equipment_id (INT 1..51), name (название техники), type (соответствует услугам подрядчика), contractor_id и stage_id (внешние ключи 1..51 со связью 1:N, но оставь по 2 пустых значения NULL для резервного оборудования).
+	• shift(shift_id, stage_id, start_dttm, end_dttm): shift_id (INT 1..51), stage_id (FK 1..51, по несколько смен на одну сцену), start_dttm и end_dttm (TIMESTAMP, end_dttm > start_dttm, все смены в даты фестиваля 17–19 июля 2026 года).
+3. Связи и расписание:
+	• artist_genre(artist_id, genre_id): связь M:N (пары уникальны, у нескольких артистов должно быть по 2–3 жанра).
+	• employee_shift(shift_id, employee_id, role): связь M:N (пары уникальны, на одну смену назначено несколько сотрудников и один сотрудник работает в разные смены; role подходит под должность сотрудника).
+	• performance(performance_id, artist_id, stage_id, start_dttm, end_dttm, fee): performance_id (INT 1..51), artist_id и stage_id (FK 1..51, по несколько выступлений на одной сцене без пересечения по времени внутри 17–19 июля 2026 года), end_dttm > start_dttm, fee (NUMERIC(12,2) >= 0).
+	• sponsorship(sponsorship_id, sponsor_id, performance_id, amount, contract_dttm, terms): sponsorship_id (INT 1..51), sponsor_id (FK 1..51), performance_id (FK 1..51, сделай несколько контрактов на одно выступление для демонстрации 1:N и оставь 3 строки с NULL для генеральных спонсоров фестиваля), amount (NUMERIC(14,2) > 0), contract_dttm (дата подписания до фестиваля), terms (описание условий интеграции).
+4. Версионные таблицы и билеты:
+	• contract_version(contract_version_id, sponsorship_id, terms, amount, valid_from, valid_to): contract_version_id (INT 1..51), sponsorship_id (FK 1..51, покажи 2 версии изменений для нескольких контрактов), terms, amount > 0, даты valid_from и valid_to (уникальна пара (sponsorship_id, valid_from), у актуальной версии valid_to пустое, у старой valid_to > valid_from).
+	• ticket_category(category_id, performance_id, name, base_price): category_id (INT 1..51), performance_id (FK 1..51), name (повторяющиеся категории: Входной, Фан-зона, ВИП, Танцпол, уникальные в рамках одного выступления), base_price >= 0.
+	• price_history(price_id, category_id, price, valid_from, valid_to): price_id (INT 1..51), category_id (FK 1..51, покажи 2–3 волны повышения цен для нескольких категорий), price >= 0, уникальна пара (category_id, valid_from), valid_to IS NULL OR valid_to > valid_from.
+	• ticket(ticket_id, category_id, price_id, seat_number, sold_dttm, status): ticket_id (INT 1..51), category_id и price_id (FK 1..51, чтобы price_id принадлежал именно этой категории билета), seat_number (заполнено для ВИП-мест и пустое для танцпола/входных), status (только 'available', 'sold' или 'returned'), sold_dttm (пустое для 'available', для 'sold' и 'returned' попадает в интервал действия цены из price_history).
+• Использованная модель: Gemini (Google)
+• Дата генерации: 04.12.2026
