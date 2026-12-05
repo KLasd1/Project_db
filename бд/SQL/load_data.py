@@ -9,7 +9,7 @@ DB_CONFIG = {
     "port": 5432,
     "database": "postgres",
     "user": "postgres",
-    "password": "12122007",
+    "password": "ВАШ ПАРОЛЬ",
 }
 
 CSV_DIR = Path(".")
