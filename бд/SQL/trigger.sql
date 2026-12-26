@@ -38,6 +38,8 @@ $$;
 
 --триггер на таблицу категорий билетов
 
-CREATE TRIGGER trg_ticket_category_version_price AFTER
-UPDATE ON music_festival.ticket_category
-FOR EACH ROW EXECUTE FUNCTION music_festival.trg_version_ticket_price();
+CREATE TRIGGER trg_ticket_category_version_price 
+AFTER UPDATE 
+ON music_festival.ticket_category
+FOR EACH ROW 
+EXECUTE FUNCTION music_festival.trg_version_ticket_price();
