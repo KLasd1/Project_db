@@ -1,4 +1,7 @@
-﻿CREATE OR REPLACE FUNCTION music_festival.trg_version_ticket_price() RETURNS trigger LANGUAGE plpgsql AS $$
+﻿CREATE OR REPLACE FUNCTION music_festival.trg_version_ticket_price() 
+RETURNS trigger 
+LANGUAGE plpgsql 
+AS $$
 DECLARE
     v_next_price_id INT;
 BEGIN
